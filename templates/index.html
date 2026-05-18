@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lviv Realty AI — Оцінка квартири</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #09090f;
+  --s1:      #111118;
+  --s2:      #18181f;
+  --s3:      #22222c;
+  --border:  rgba(255,255,255,.08);
+  --gold:    #d4a843;
+  --gold2:   #f0c866;
+  --blue:    #5b8dee;
+  --green:   #43d49a;
+  --red:     #e05c5c;
+  --text:    #ececf4;
+  --muted:   #6b6b82;
+  --r:       14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── NOISE OVERLAY ── */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");opacity:.4;pointer-events:none;z-index:0}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;backdrop-filter:blur(20px);background:rgba(9,9,15,.7);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1200px;margin:0 auto;padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.nav-logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.nav-logo span{font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700;color:var(--text)}
+.nav-links{display:flex;gap:4px}
+.nav-links a{color:var(--muted);text-decoration:none;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;transition:all .2s;cursor:pointer}
+.nav-links a:hover,.nav-links a.active{color:var(--text);background:var(--s3)}
+
+/* ── PAGES ── */
+.page{display:none;padding-top:64px}
+.page.active{display:block}
+
+/* ══════════════ HOME PAGE ══════════════ */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;z-index:0}
+.hero-bg-blob{position:absolute;border-radius:50%;filter:blur(100px);opacity:.12}
+.blob1{width:700px;height:700px;background:var(--gold);top:-200px;left:-200px}
+.blob2{width:500px;height:500px;background:var(--blue);bottom:-150px;right:-100px}
+.hero-content{position:relative;z-index:1;text-align:center;max-width:780px;padding:0 32px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(212,168,67,.1);border:1px solid rgba(212,168,67,.25);color:var(--gold);padding:8px 18px;border-radius:99px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:32px}
+.hero-badge span{width:6px;height:6px;background:var(--gold);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.hero h1{font-family:'Unbounded',sans-serif;font-size:clamp(32px,6vw,68px);font-weight:900;line-height:1.08;margin-bottom:24px;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:17px;color:var(--muted);line-height:1.7;margin-bottom:40px;max-width:540px;margin-left:auto;margin-right:auto}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#09090f;padding:14px 32px;border-radius:10px;font-family:'Manrope',sans-serif;font-size:15px;font-weight:700;border:none;cursor:pointer;transition:all .2s}
+.btn-primary:hover{opacity:.9;transform:translateY(-2px)}
+.btn-ghost{background:transparent;color:var(--text);padding:14px 32px;border-radius:10px;font-family:'Manrope',sans-serif;font-size:15px;font-weight:600;border:1px solid var(--border);cursor:pointer;transition:all .2s}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.hero-stats{display:flex;gap:48px;justify-content:center;margin-top:64px;flex-wrap:wrap}
+.h-stat .num{font-family:'Unbounded',sans-serif;font-size:28px;font-weight:900;color:var(--gold)}
+.h-stat .lbl{font-size:12px;color:var(--muted);margin-top:4px}
+.features{max-width:1200px;margin:0 auto;padding:80px 32px}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.feat-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:28px}
+.feat-icon{font-size:28px;margin-bottom:16px}
+.feat-card h3{font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700;margin-bottom:10px}
+.feat-card p{font-size:13px;color:var(--muted);line-height:1.7}
+
+/* ══════════════ ESTIMATOR PAGE ══════════════ */
+.est-wrap{max-width:1200px;margin:0 auto;padding:48px 32px 80px}
+.est-title{font-family:'Unbounded',sans-serif;font-size:28px;font-weight:900;margin-bottom:8px}
+.est-sub{color:var(--muted);font-size:14px;margin-bottom:40px}
+.est-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+@media(max-width:800px){.est-grid{grid-template-columns:1fr}}
+
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:28px}
+.card-title{font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;letter-spacing:.04em;margin-bottom:24px;color:var(--muted);text-transform:uppercase}
+
+/* form */
+.form-section{border-top:1px solid var(--border);padding-top:20px;margin-top:20px}
+.form-section:first-child{border-top:none;padding-top:0;margin-top:0}
+.section-label{font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input[type=number],select{width:100%;background:var(--s2);border:1px solid var(--border);color:var(--text);padding:11px 14px;border-radius:9px;font-family:'Manrope',sans-serif;font-size:14px;outline:none;transition:border-color .2s;appearance:none;-webkit-appearance:none}
+input[type=number]:focus,select:focus{border-color:var(--gold)}
+select option{background:#1a1a24}
+
+.toggle-group{display:flex;gap:8px;flex-wrap:wrap}
+.toggle-btn{background:var(--s2);border:1px solid var(--border);color:var(--muted);padding:8px 14px;border-radius:8px;font-family:'Manrope',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px}
+.toggle-btn.on{background:rgba(212,168,67,.1);border-color:var(--gold);color:var(--gold)}
+
+.btn-calc{width:100%;margin-top:8px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#09090f;border:none;padding:15px;border-radius:10px;font-family:'Manrope',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-calc:hover{opacity:.9;transform:translateY(-1px)}
+
+/* result */
+.result-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;gap:12px;color:var(--muted);text-align:center}
+.result-placeholder .big{font-size:48px;opacity:.3}
+
+.price-block{background:linear-gradient(135deg,rgba(212,168,67,.1),rgba(240,200,102,.05));border:1px solid rgba(212,168,67,.25);border-radius:12px;padding:24px;text-align:center;margin-bottom:16px}
+.price-block .plbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px}
+.price-tabs{display:flex;justify-content:center;gap:6px;margin-bottom:16px}
+.ptab{background:var(--s3);border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+.ptab.active{background:rgba(212,168,67,.15);border-color:var(--gold);color:var(--gold)}
+.price-main{font-family:'Unbounded',sans-serif;font-size:42px;font-weight:900;color:var(--gold);line-height:1}
+.price-curr{font-size:18px;color:var(--gold2);margin-left:4px}
+.price-range{font-size:12px;color:var(--muted);margin-top:8px}
+
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
+.s-box{background:var(--s2);border:1px solid var(--border);border-radius:9px;padding:14px;text-align:center}
+.s-box .sv{font-family:'Unbounded',sans-serif;font-size:16px;font-weight:700;color:var(--text)}
+.s-box .sl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+
+/* факторний графік */
+.chart-wrap{background:var(--s2);border:1px solid var(--border);border-radius:9px;padding:18px;margin-bottom:14px}
+.chart-title{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+.factor-row{margin-bottom:10px}
+.factor-header{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+.factor-name{color:var(--text);font-weight:500}
+.factor-val{font-weight:700}
+.factor-val.pos{color:var(--green)}
+.factor-val.neg{color:var(--red)}
+.factor-val.neu{color:var(--muted)}
+.bar-track{background:var(--s3);border-radius:99px;height:6px;overflow:hidden}
+.bar-fill-pos{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),#6ef0b8);transition:width .8s ease}
+.bar-fill-neg{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),#f08080);transition:width .8s ease;margin-left:auto}
+
+.r2-bar{background:var(--s2);border:1px solid var(--border);border-radius:9px;padding:14px}
+.r2-header{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:8px}
+.r2-fill{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--green));transition:width 1s ease}
+
+.err-box{background:rgba(224,92,92,.1);border:1px solid rgba(224,92,92,.3);color:var(--red);border-radius:9px;padding:12px 14px;font-size:13px;display:none;margin-bottom:12px}
+
+/* ══════════════ ALGORITHM PAGE ══════════════ */
+.content-wrap{max-width:900px;margin:0 auto;padding:48px 32px 80px}
+.content-wrap h2{font-family:'Unbounded',sans-serif;font-size:26px;font-weight:900;margin-bottom:8px}
+.content-wrap .sub{color:var(--muted);margin-bottom:48px;font-size:14px}
+.algo-block{margin-bottom:40px}
+.algo-block h3{font-family:'Unbounded',sans-serif;font-size:15px;font-weight:700;color:var(--gold);margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.algo-block p{color:var(--muted);font-size:14px;line-height:1.8;margin-bottom:12px}
+.code-box{background:var(--s1);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:9px;padding:20px;font-family:'Courier New',monospace;font-size:13px;color:var(--gold2);line-height:1.9;overflow-x:auto}
+.step-list{display:flex;flex-direction:column;gap:12px}
+.s-item{display:flex;gap:16px;background:var(--s1);border:1px solid var(--border);border-radius:9px;padding:18px}
+.s-num{min-width:30px;height:30px;border-radius:8px;background:var(--gold);color:#09090f;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:12px;font-weight:900;flex-shrink:0}
+.s-body strong{display:block;font-size:14px;margin-bottom:4px}
+.s-body span{font-size:12px;color:var(--muted);line-height:1.6}
+.feature-table{width:100%;border-collapse:collapse}
+.feature-table th{text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;padding:10px 14px;border-bottom:1px solid var(--border)}
+.feature-table td{padding:10px 14px;font-size:13px;border-bottom:1px solid rgba(255,255,255,.04)}
+.feature-table td:last-child{color:var(--muted);font-size:12px}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600}
+.badge-gold{background:rgba(212,168,67,.15);color:var(--gold)}
+.badge-blue{background:rgba(91,141,238,.15);color:var(--blue)}
+
+/* ══════════════ DOCS PAGE ══════════════ */
+.docs-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:700px){.docs-grid{grid-template-columns:1fr}}
+.doc-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:24px}
+.doc-card h3{font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.doc-card ul{list-style:none}
+.doc-card ul li{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px;color:var(--muted);display:flex;gap:10px}
+.doc-card ul li:last-child{border-bottom:none}
+.doc-card ul li b{color:var(--gold);min-width:80px;flex-shrink:0}
+.doc-card p{font-size:13px;color:var(--muted);line-height:1.8}
+.doc-full{grid-column:1/-1}
+
+/* ── FOOTER ── */
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 32px;border-top:1px solid var(--border)}
+footer b{color:var(--gold)}
+
+/* ── SPINNER ── */
+.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(0,0,0,.25);border-top-color:#09090f;border-radius:50%;animation:sp .6s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" onclick="showPage('home')" style="cursor:pointer">
+      <div class="nav-logo-icon">🏠</div>
+      <span>Lviv Realty AI</span>
+    </a>
+    <div class="nav-links">
+      <a id="nav-home"  class="active" onclick="showPage('home')">Головна</a>
+      <a id="nav-est"   onclick="showPage('est')">Оцінка</a>
+      <a id="nav-algo"  onclick="showPage('algo')">Алгоритм</a>
+      <a id="nav-docs"  onclick="showPage('docs')">Довідка</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════
+     HOME
+══════════════════════════════════════ -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="hero-bg-blob blob1"></div>
+      <div class="hero-bg-blob blob2"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-badge"><span></span>Знайди справедливу ціну за хвилину</div>
+      <h1>Оцінка вартості<br>квартири у <em>Львові</em></h1>
+      <p>Введи параметри — і система на основі поліноміальної регресії розрахує ринкову ціну в USD, EUR та UAH</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('est')">Розрахувати вартість →</button>
+        <button class="btn-ghost"   onclick="showPage('algo')">Як це працює</button>
+      </div>
+      <div class="hero-stats">
+        <div class="h-stat"><div class="num">800+</div><div class="lbl">навчальних прикладів</div></div>
+        <div class="h-stat"><div class="num">10</div><div class="lbl">ознак квартири</div></div>
+        <div class="h-stat"><div class="num">R²={{ r2 }}</div><div class="lbl">точність моделі</div></div>
+        <div class="h-stat"><div class="num">3</div><div class="lbl">валюти результату</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-icon">📐</div>
+        <h3>10 параметрів</h3>
+        <p>Площа, поверх, поверховість будинку, рік, район, ліфт, паркінг, балкон — все впливає на ціну</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">💱</div>
+        <h3>USD · EUR · UAH</h3>
+        <p>Результат одразу в трьох валютах. Перемикай вкладки без перерахунку</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📊</div>
+        <h3>Факторний графік</h3>
+        <p>Візуалізація — який фактор скільки додає або віднімає від ціни твоєї квартири</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🏙️</div>
+        <h3>10 районів Львова</h3>
+        <p>Від Центру та Галицького до Передмістя й Окраїни — з реалістичними коефіцієнтами</p>
+      </div>
+    </div>
+  </section>
+  <footer>© <b>Кисленко Анастасія</b> · Самостійна робота · Lviv Realty AI</footer>
+</div>
+
+<!-- ══════════════════════════════════════
+     ESTIMATOR
+══════════════════════════════════════ -->
+<div id="page-est" class="page">
+  <div class="est-wrap">
+    <div class="est-title">Оцінка квартири</div>
+    <div class="est-sub">Заповніть параметри — отримайте ринкову вартість</div>
+
+    <div class="est-grid">
+      <!-- ФОРМА -->
+      <div class="card">
+        <div class="card-title">Параметри квартири</div>
+
+        <div class="form-section">
+          <div class="section-label">🏢 Будинок</div>
+          <div class="field-row">
+            <div class="field">
+              <label>Поверховість будинку</label>
+              <input type="number" id="total_floors" value="9" min="1" max="40" placeholder="9">
+            </div>
+            <div class="field">
+              <label>Поверх квартири</label>
+              <input type="number" id="floor" value="5" min="1" max="40" placeholder="5">
+            </div>
+          </div>
+          <div class="field">
+            <label>Рік будівництва</label>
+            <input type="number" id="build_year" value="2005" min="1900" max="2025" placeholder="2005">
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-label">📐 Квартира</div>
+          <div class="field-row">
+            <div class="field">
+              <label>Площа (м²)</label>
+              <input type="number" id="area" value="65" min="10" max="300" placeholder="65">
+            </div>
+            <div class="field">
+              <label>Кімнат</label>
+              <input type="number" id="rooms" value="2" min="1" max="6" placeholder="2">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-label">🗺️ Район</div>
+          <div class="field">
+            <label>Район Львова</label>
+            <select id="district">
+              {% for d in districts %}
+              <option value="{{ d }}">{{ d }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-label">✨ Додаткові зручності</div>
+          <div class="toggle-group">
+            <button class="toggle-btn" id="tog-lift"    onclick="toggle('lift')">🛗 Ліфт</button>
+            <button class="toggle-btn" id="tog-parking" onclick="toggle('parking')">🚗 Паркінг</button>
+            <button class="toggle-btn" id="tog-balcony" onclick="toggle('balcony')">🌿 Балкон</button>
+          </div>
+        </div>
+
+        <div class="err-box" id="err-box"></div>
+        <br>
+        <button class="btn-calc" onclick="calculate()">Розрахувати вартість →</button>
+      </div>
+
+      <!-- РЕЗУЛЬТАТ -->
+      <div class="card" id="result-card">
+        <div class="card-title">Результат оцінки</div>
+        <div id="result-inner">
+          <div class="result-placeholder">
+            <div class="big">🏙️</div>
+            <p style="font-size:14px">Заповніть параметри<br>та натисніть <b>Розрахувати</b></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>© <b>Кисленко Анастасія</b> · Самостійна робота · Lviv Realty AI</footer>
+</div>
+
+<!-- ══════════════════════════════════════
+     ALGORITHM
+══════════════════════════════════════ -->
+<div id="page-algo" class="page">
+  <div class="content-wrap">
+    <h2>Як працює алгоритм</h2>
+    <div class="sub">Поліноміальна регресія другого ступеня з Ridge-регуляризацією</div>
+
+    <div class="algo-block">
+      <h3>Що таке поліноміальна регресія?</h3>
+      <p>Лінійна регресія будує пряму лінію: ціна = a·площа + b. Але реальна залежність нелінійна — великі квартири коштують дещо менше за м², а середні поверхи дорожчі за крайні.</p>
+      <p>Поліноміальна регресія degree=2 розширює ознаки: додаються квадрати (площа², поверх²) і перехресні добутки (площа × район, поверх × рік). Це дозволяє вловити вигини залежностей.</p>
+    </div>
+
+    <div class="algo-block">
+      <h3>Вхідні ознаки моделі</h3>
+      <table class="feature-table">
+        <tr><th>Ознака</th><th>Тип</th><th>Вплив</th></tr>
+        <tr><td>Площа (м²)</td><td><span class="badge badge-gold">числова</span></td><td>Основний фактор — ~$850/м²</td></tr>
+        <tr><td>Кількість кімнат</td><td><span class="badge badge-gold">числова</span></td><td>+$2 500 за кімнату</td></tr>
+        <tr><td>Поверх квартири</td><td><span class="badge badge-gold">числова</span></td><td>1-й та останній — дешевше</td></tr>
+        <tr><td>Поверховість будинку</td><td><span class="badge badge-gold">числова</span></td><td>Висотки = більше попиту</td></tr>
+        <tr><td>Відносний поверх</td><td><span class="badge badge-blue">похідна</span></td><td>floor/total — нелінійний штраф</td></tr>
+        <tr><td>Рік будівництва</td><td><span class="badge badge-gold">числова</span></td><td>+$180 за кожен рік після 1960</td></tr>
+        <tr><td>Коефіцієнт району</td><td><span class="badge badge-gold">1–10</span></td><td>+$9 000 за один пункт</td></tr>
+        <tr><td>Ліфт / Паркінг / Балкон</td><td><span class="badge badge-blue">булеві</span></td><td>+$4K / +$8K / +$2.5K</td></tr>
+      </table>
+    </div>
+
+    <div class="algo-block">
+      <h3>Математична формула</h3>
+      <div class="code-box">
+Ціна = w₀ + w₁·x₁ + w₂·x₂ + ... + wₙ·xₙ
+     + w₁₁·x₁² + w₁₂·x₁·x₂ + ... (degree=2)
+
+де x₁=площа, x₂=поверх, x₃=кімнати, x₄=рік,
+   x₅=район, x₆=ліфт, x₇=паркінг, x₈=балкон ...
+
+Ridge-регуляризація: мінімізує ||y - Xw||² + α·||w||²
+(α=1.0 запобігає перенавчанню)
+
+Якість: R² = 1 - SS_res/SS_tot ≈ {{ r2 }}
+      </div>
+    </div>
+
+    <div class="algo-block">
+      <h3>Кроки навчання</h3>
+      <div class="step-list">
+        <div class="s-item"><div class="s-num">1</div><div class="s-body"><strong>Генерація даних</strong><span>800 синтетичних квартир із реалістичними параметрами по Львову. Формула включає всі фактори + шум.</span></div></div>
+        <div class="s-item"><div class="s-num">2</div><div class="s-body"><strong>PolynomialFeatures(degree=2)</strong><span>10 ознак → ~65 нових (квадрати + перехресні добутки). Модель навчається на розширеному просторі.</span></div></div>
+        <div class="s-item"><div class="s-num">3</div><div class="s-body"><strong>StandardScaler</strong><span>Нормалізація: кожна ознака → середнє=0, σ=1. Без цього великі числа (рік, площа) домінували б над маленькими (ліфт: 0/1).</span></div></div>
+        <div class="s-item"><div class="s-num">4</div><div class="s-body"><strong>Ridge Regression → .fit()</strong><span>Метод найменших квадратів з L2-штрафом. Знаходить ваги w, що мінімізують помилку на навчальній вибірці.</span></div></div>
+      </div>
+    </div>
+  </div>
+  <footer>© <b>Кисленко Анастасія</b> · Самостійна робота · Lviv Realty AI</footer>
+</div>
+
+<!-- ══════════════════════════════════════
+     DOCS
+══════════════════════════════════════ -->
+<div id="page-docs" class="page">
+  <div class="content-wrap">
+    <h2>Документація</h2>
+    <div class="sub">Інструкція з використання системи</div>
+    <div class="docs-grid">
+      <div class="doc-card">
+        <h3>📖 Як користуватися</h3>
+        <ul>
+          <li><b>Крок 1</b>Перейдіть на вкладку «Оцінка»</li>
+          <li><b>Крок 2</b>Введіть поверховість будинку і поверх квартири</li>
+          <li><b>Крок 3</b>Введіть рік будівництва, площу, кімнати</li>
+          <li><b>Крок 4</b>Оберіть район зі списку</li>
+          <li><b>Крок 5</b>Відзначте наявні зручності (ліфт/паркінг/балкон)</li>
+          <li><b>Крок 6</b>Натисніть «Розрахувати вартість»</li>
+        </ul>
+      </div>
+      <div class="doc-card">
+        <h3>⚙️ Діапазони параметрів</h3>
+        <ul>
+          <li><b>Площа</b>10 — 300 м²</li>
+          <li><b>Кімнати</b>1 — 6</li>
+          <li><b>Поверх</b>1 — поверховість</li>
+          <li><b>Поверховість</b>1 — 40</li>
+          <li><b>Рік</b>1900 — 2025</li>
+          <li><b>Райони</b>10 типів, 1–10 бал</li>
+        </ul>
+      </div>
+      <div class="doc-card">
+        <h3>💱 Валюти</h3>
+        <ul>
+          <li><b>USD</b>Базова валюта моделі</li>
+          <li><b>EUR</b>USD × 0.92</li>
+          <li><b>UAH</b>USD × 41.5</li>
+        </ul>
+      </div>
+      <div class="doc-card">
+        <h3>📊 Результат</h3>
+        <ul>
+          <li><b>Ціна</b>Центральна оцінка ±округлення</li>
+          <li><b>Діапазон</b>±12% від прогнозу</li>
+          <li><b>Ціна/м²</b>Для порівняння пропозицій</li>
+          <li><b>Графік</b>Внесок кожного фактора</li>
+          <li><b>R²</b>Точність моделі (0→1)</li>
+        </ul>
+      </div>
+      <div class="doc-card doc-full">
+        <h3>🎯 Сфера застосування та обмеження</h3>
+        <p>Система корисна для: покупців — перевірити чи не завищена ціна; ріелторів — швидка попередня оцінка; банків — оцінка застави при іпотеці; студентів — практика методів ML-регресії.</p>
+        <br>
+        <p style="color:var(--red);font-size:12px">⚠️ Модель навчена на синтетичних даних. Для реального застосування необхідно навчити на актуальних оголошеннях з DOM.RIA або OLX. Похибка ±12% є орієнтовною.</p>
+      </div>
+    </div>
+  </div>
+  <footer>© <b>Кисленко Анастасія</b> · Самостійна робота · Lviv Realty AI</footer>
+</div>
+
+<script>
+// ── СТАН ТОГЛІВ ──
+const extras = {lift:0, parking:0, balcony:0};
+function toggle(key) {
+  extras[key] = extras[key] ? 0 : 1;
+  const btn = document.getElementById('tog-' + key);
+  btn.classList.toggle('on', !!extras[key]);
+}
+
+// ── НАВІГАЦІЯ ──
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('nav-'  + name).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── ПОТОЧНА ВАЛЮТА ──
+let curCurrency = 'usd';
+let lastData = null;
+
+function switchCurrency(c) {
+  curCurrency = c;
+  document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + c).classList.add('active');
+  if (lastData) renderPrice(lastData);
+}
+
+function renderPrice(d) {
+  const labels = {usd:'USD', eur:'EUR', uah:'UAH'};
+  const prices  = {usd: d.usd, eur: d.eur, uah: d.uah};
+  const lows    = {
+    usd: d.usd_low,
+    eur: Math.round(d.usd_low  * 0.92 / 500) * 500,
+    uah: Math.round(d.usd_low  * 41.5 / 1000)* 1000
+  };
+  const highs   = {
+    usd: d.usd_high,
+    eur: Math.round(d.usd_high * 0.92 / 500) * 500,
+    uah: Math.round(d.usd_high * 41.5 / 1000)* 1000
+  };
+  const c = curCurrency;
+  document.getElementById('price-val').textContent  = fmt(prices[c]);
+  document.getElementById('price-curr').textContent = labels[c];
+  document.getElementById('price-range').textContent =
+    `Діапазон: ${fmt(lows[c])} — ${fmt(highs[c])} ${labels[c]}`;
+}
+
+// ── РОЗРАХУНОК ──
+async function calculate() {
+  const btn = document.querySelector('.btn-calc');
+  const err = document.getElementById('err-box');
+  err.style.display = 'none';
+
+  const area        = parseFloat(document.getElementById('area').value);
+  const rooms       = parseInt(document.getElementById('rooms').value);
+  const floor       = parseInt(document.getElementById('floor').value);
+  const total_floors= parseInt(document.getElementById('total_floors').value);
+  const build_year  = parseInt(document.getElementById('build_year').value);
+  const district    = document.getElementById('district').value;
+
+  btn.innerHTML = '<span class="spin"></span>Розраховую...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/predict', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        area, rooms, floor, total_floors, build_year, district,
+        has_lift:    extras.lift,
+        has_parking: extras.parking,
+        has_balcony: extras.balcony
+      })
+    });
+    const d = await res.json();
+
+    if (d.error) {
+      err.textContent = '⚠️ ' + d.error;
+      err.style.display = 'block';
+    } else {
+      lastData = d;
+      renderResult(d);
+    }
+  } catch(e) {
+    err.textContent = '⚠️ Помилка з\'єднання з сервером';
+    err.style.display = 'block';
+  }
+  btn.innerHTML = 'Розрахувати вартість →';
+  btn.disabled = false;
+}
+
+function renderResult(d) {
+  const r2pct = Math.round(d.r2 * 100);
+  const maxFactor = Math.max(...Object.values(d.factors).map(Math.abs), 1);
+
+  let factorsHtml = '';
+  for (const [name, val] of Object.entries(d.factors)) {
+    const pct = Math.round(Math.abs(val) / maxFactor * 100);
+    const pos = val >= 0;
+    const cls = val > 500 ? 'pos' : val < -500 ? 'neg' : 'neu';
+    const sign = val > 0 ? '+' : '';
+    factorsHtml += `
+      <div class="factor-row">
+        <div class="factor-header">
+          <span class="factor-name">${name}</span>
+          <span class="factor-val ${cls}">${sign}$${fmt(Math.abs(val))}</span>
+        </div>
+        <div class="bar-track">
+          ${pos
+            ? `<div class="bar-fill-pos" style="width:${pct}%"></div>`
+            : `<div class="bar-fill-neg" style="width:${pct}%"></div>`}
+        </div>
+      </div>`;
+  }
+
+  document.getElementById('result-inner').innerHTML = `
+    <div class="price-block">
+      <div class="plbl">Орієнтовна вартість квартири</div>
+      <div class="price-tabs">
+        <button class="ptab active" id="tab-usd" onclick="switchCurrency('usd')">USD</button>
+        <button class="ptab"        id="tab-eur" onclick="switchCurrency('eur')">EUR</button>
+        <button class="ptab"        id="tab-uah" onclick="switchCurrency('uah')">UAH</button>
+      </div>
+      <div class="price-main" id="price-val">${fmt(d.usd)}</div>
+      <span class="price-curr" id="price-curr">USD</span>
+      <div class="price-range" id="price-range">Діапазон: ${fmt(d.usd_low)} — ${fmt(d.usd_high)} USD</div>
+    </div>
+    <div class="stats-row">
+      <div class="s-box"><div class="sv">$${fmt(d.per_m2_usd)}</div><div class="sl">за м²</div></div>
+      <div class="s-box"><div class="sv">${d.r2}</div><div class="sl">R² точність</div></div>
+      <div class="s-box"><div class="sv">${d.district_type}</div><div class="sl">тип району</div></div>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">Вплив факторів на ціну</div>
+      ${factorsHtml}
+    </div>
+    <div class="r2-bar">
+      <div class="r2-header"><span>Якість моделі</span><span>${r2pct}%</span></div>
+      <div class="bar-track"><div class="r2-fill" id="r2-fill" style="width:0%"></div></div>
+    </div>
+  `;
+  curCurrency = 'usd';
+  setTimeout(() => {
+    const f = document.getElementById('r2-fill');
+    if(f) f.style.width = r2pct + '%';
+  }, 100);
+}
+
+function fmt(n) {
+  return Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+}
+</script>
+</body>
+</html>
